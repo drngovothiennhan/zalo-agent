@@ -69,6 +69,7 @@ Quy tắc:
 - "sáng" mặc định 07:00, "trưa" 11:30, "chiều" 16:00, "tối" 20:00 nếu không nói giờ cụ thể. "7h tối" là 19:00.
 - Báo thức/đánh thức/hẹn giờ cũng là lịch nhắc; nếu không nói việc gì thì task là "Báo thức" (hoặc "Dậy" khi nhờ gọi dậy).
 - "mỗi ngày/hằng ngày" là daily; "mỗi tuần/thứ X hằng tuần" là weekly; "các ngày trong tuần/thứ 2 đến thứ 6/từ thứ 2 đến thứ 6/ngày làm việc" là weekdays (thứ 2 đến thứ 6, bỏ thứ 7 và chủ nhật); còn lại none.
+- Trường "task" giữ nguyên tên riêng đúng chính tả người dùng viết (ví dụ "Hảo", không đổi thành "Hão" hay tên khác). Sửa lỗi gõ rõ ràng của người dùng, nhưng không tự suy diễn từ khác: "hỏi" luôn là "Hỏi", không viết thành "hơi"/"hởi"; viết task ở dạng câu nhắc việc đầy đủ, ví dụ "Hỏi chị Hảo đã xong việc ATTP chưa".
 - Nếu đây không phải yêu cầu đặt lịch nhắc, trả về {"is_reminder": false}.`;
   const raw = await runText(
     env,
