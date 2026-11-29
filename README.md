@@ -12,4 +12,4 @@ Trợ lý gia đình trên Zalo (Zalo Bot Platform) chạy trên Cloudflare Work
 - `schema.sql` — cấu trúc D1
 
 Cấu hình trên Cloudflare: secret `BOT_TOKEN`, `WEBHOOK_SECRET`; biến `ALLOWED_IDS` (ID Zalo cách nhau bằng dấu phẩy).
-Webhook: `https://zalobot.hiutmc.com/webhook` (đăng ký bằng `/setup?key=<WEBHOOK_SECRET>`).
+Webhook: `https://zalobot.drtamphuc.com/webhook` (tên miền cũ zalobot.hiutmc.com vẫn chạy cho link cũ) (đăng ký bằng `/setup?key=<WEBHOOK_SECRET>`).

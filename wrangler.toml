@@ -7,7 +7,11 @@ compatibility_flags = ["nodejs_compat"]
 keep_vars = true
 
 workers_dev = true
-routes = [{ pattern = "zalobot.hiutmc.com", custom_domain = true }]
+# Tên miền chính: zalobot.drtamphuc.com. Giữ zalobot.hiutmc.com để các link cũ (file, nhắc lịch, kho tài liệu) vẫn mở được.
+routes = [
+  { pattern = "zalobot.drtamphuc.com", custom_domain = true },
+  { pattern = "zalobot.hiutmc.com", custom_domain = true },
+]
 
 [ai]
 binding = "AI"
