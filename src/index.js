@@ -6,7 +6,8 @@ import { DEBUG, trace, zalo, sendText, typing } from "./zalo.js";
 import * as db from "./db.js";
 import { chat, extractReminder, complete } from "./brain.js";
 import { keywordRoute, needsClassifier, parseClassification, CLASSIFY_PROMPT } from "./router.js";
-import { stripLeadIn, pointsToMissingMedia } from "./intent.js";
+import { stripLeadIn, pointsToMissingMedia, looksLikeReminder, teamRequest } from "./intent.js";
+import { teamEnabled, enqueueTeam, handleTeam, runTeamWatch } from "./team.js";
 import { nextOccurrence } from "./schedule.js";
 import { setWatch, runWeatherWatch } from "./weatherwatch-jobs.js";
 import { setTraffic, manualTraffic, runTraffic } from "./traffic-jobs.js";
@@ -50,6 +51,7 @@ const HELP = `Mình là trợ lý của gia đình. Bạn có thể:
 - Xem ngày, tuổi, gieo quẻ (tham khảo cho vui): "xem ngày mai" · "giờ hoàng đạo" · "ngày tốt tháng 11 tuổi 1990" · "xem tuổi 1990" · "hợp tuổi 1990 1993" · "gieo quẻ: có nên đổi việc không"
 - Tán gẫu, xin lời khuyên: "kể chuyện cười", "đố vui", "xin lời khuyên: con không chịu ăn", "mình buồn quá, tâm sự chút", "động viên mình đi"
 - Gọi bot không cần tag: bắt đầu bằng "bot ơi…" hoặc gọi tên bot (nhóm "Bin Bơ ơi…", "Tâm Phúc ơi…"). Trong nhóm, gõ "bật chế độ trò chuyện" để bot tự chen vào khi có câu hỏi (tắt: "tắt chế độ trò chuyện")
+- Giao việc lớn cho AI Team trên máy tính (soạn tài liệu dài, tra cứu kỹ, làm file, sửa web/app): "@team soạn giáo án bài cảm mạo" · "nhờ AI Team làm file Excel thu chi quý 4"
 - Xem AI nào đang chạy: "trạng thái AI"
 - Bắt đầu cuộc trò chuyện mới: "/reset"`;
 
@@ -98,6 +100,20 @@ async function handleCommand(env, ctx) {
   const { chatId, userId, text, who, origin } = ctx;
   const n = norm(text);
   const lower = text.toLowerCase().normalize("NFC");
+
+  const teamTask = teamRequest(text);
+  if (teamTask !== null) {
+    if (!teamEnabled(env)) {
+      await sendText(env, chatId, "Bot chưa được nối với AI Team trên máy tính. Anh Nhân chạy file noi-zalo-ai-team.ps1 một lần là dùng được.");
+      return true;
+    }
+    if (!teamTask) {
+      await sendText(env, chatId, 'Anh/chị muốn AI Team làm gì? Nhắn kiểu: "@team soạn giáo án bài cảm mạo, 2 tiết".');
+      return true;
+    }
+    await enqueueTeam(env, { chatId, who, text: teamTask });
+    return true;
+  }
 
   if (["/help", "/start", "huong dan", "tro giup", "help", "menu"].includes(n)) {
     await sendText(env, chatId, HELP);
@@ -199,16 +215,20 @@ async function handleCommand(env, ctx) {
     await sendText(env, chatId, ok ? `Đã hủy nhắc #${m[1]}.` : `Không tìm thấy lịch nhắc #${m[1]}.`);
     return true;
   }
-  if (
-    (/^(nhắc|\/remind)/.test(lower) && !/^nhắc lại\b/.test(lower)) ||
-    /^(?:đặt |cài |hẹn )?(báo thức|chuông báo|hẹn giờ|đánh thức)|^gọi (tôi|mình|em|anh|chị|con) dậy/.test(lower)
-  ) {
+  if (looksLikeReminder(text)) {
     await typing(env, chatId);
-    let r = null;
+    let r = null, failed = false;
     try {
       r = await extractReminder(env, text);
     } catch (e) {
+      failed = true;
       trace("ai.error", { where: "extractReminder", message: String(e && e.message) });
+      await db.logEvent(env, "reminder.error", String(e && e.message));
+    }
+    if (!r && failed) {
+      // Never let a reminder silently turn into small talk: say plainly it was not saved
+      await sendText(env, chatId, "Em CHƯA đặt được lịch nhắc này vì AI đang quá tải. Anh/chị gửi lại sau 1 phút giúp em nhé.");
+      return true;
     }
     if (!r) return false; // not a reminder after all -> normal chat
     let due = parseLocal(r.datetime);
@@ -703,6 +723,7 @@ export default {
     if (url.pathname.startsWith("/f/") && request.method === "GET") return serveFile(env, url);
     if ((url.pathname === "/alarm" || url.pathname === "/alarm.ics") && request.method === "GET") return handleAlarm(url);
     if (url.pathname === "/kb" || url.pathname.startsWith("/kb/")) return handleKb(request, env, url);
+    if (url.pathname.startsWith("/team/")) return (await handleTeam(request, env, url)) || new Response("not found", { status: 404 });
 
     // One-time helper: GET /setup?key=<secret>[&bot=binbo] registers this host as that bot's Zalo webhook.
     // key = the owner's WEBHOOK_SECRET, or that bot's own webhook secret.
@@ -784,6 +805,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runReminders(env).catch((e) => trace("cron.error", { message: String(e && e.stack) })));
+    ctx.waitUntil(runTeamWatch(env).catch((e) => trace("team.error", { message: String(e && e.stack) })));
     ctx.waitUntil(runBriefs(env).catch((e) => trace("brief.error", { message: String(e && e.stack) })));
     ctx.waitUntil(runSpecialDayAlerts(env).catch((e) => trace("specialdays.error", { message: String(e && e.stack) })));
     ctx.waitUntil(runWeatherWatch(env).catch((e) => trace("weatherwatch.error", { message: String(e && e.stack) })));

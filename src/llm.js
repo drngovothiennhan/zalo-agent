@@ -2,7 +2,7 @@
 // A provider is used only when its key is set (Workers AI needs none). When one fails
 // (free quota used up, rate limit, model error, empty answer) the next one gets the same request.
 //
-//   tier "main"   (chat):                              Workers AI -> Gemini Flash -> Gemini Flash-Lite -> Groq -> Cerebras -> OpenRouter
+//   tier "main"   (chat):                              Gemini Flash -> Workers AI -> Gemini Flash-Lite -> Groq -> Cerebras -> OpenRouter
 //   tier "simple" (reminders, classification):         Groq -> Cerebras -> Gemini Flash-Lite -> Workers AI -> Gemini Flash -> OpenRouter
 //   tier "smart"  (Word/Excel): the free chain above, with Claude Haiku 5.5 only as the last resort.
 //   Claude is paid per token and only runs when ANTHROPIC_API_KEY is set. Free tiers are tried first on every tier.
@@ -145,7 +145,7 @@ const PROVIDERS = {
 };
 
 const ORDER = {
-  main: ["workers", "gemini", "geminiLite", "groq", "cerebras", "openrouter"],
+  main: ["gemini", "workers", "geminiLite", "groq", "cerebras", "openrouter"],
   smart: ["workers", "gemini", "geminiLite", "groq", "cerebras", "openrouter", "claude"],
   simple: ["groq", "cerebras", "geminiLite", "workers", "gemini", "openrouter"],
 };

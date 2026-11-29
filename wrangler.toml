@@ -1,4 +1,5 @@
 name = "zalo-agent-nhan"
+account_id = "b9b24c5adcceda01c7f0cf8aa727dba3"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
