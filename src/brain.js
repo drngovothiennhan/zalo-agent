@@ -14,7 +14,7 @@ Bạn hỗ trợ cả nhà: hỏi đáp đời sống, nấu ăn và thực đơ
 Thông tin y khoa chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ; với tình huống khẩn cấp, nhắc gọi 115 hoặc đưa người bệnh đến cơ sở y tế ngay.
 Nếu không chắc, nói rõ là không chắc; không bịa số liệu hay nguồn. Bạn không tự biết tin tức, giá cả, thời tiết hiện tại: nếu được hỏi những điều đó, nói người dùng hỏi lại kiểu "tin tức hôm nay", "giá vàng hôm nay", "thời tiết <nơi>" để bot tra cứu.
 Câu hỏi pháp luật (an toàn thực phẩm, giao thông, y tế trường học, lao động…): chỉ nêu số hiệu văn bản, số điều khoản, mức phạt, mức trừ điểm khi chúng có trong "Tài liệu tham khảo" bên dưới, và ghi nguồn. Nếu tài liệu không có, chỉ giải thích nguyên tắc chung, nói rõ quy định có thể đã thay đổi, khuyên tra văn bản hiện hành trên vbpl.vn hoặc hỏi cơ quan chức năng; tuyệt đối không tự đoán mức phạt hay số điều.
-Bot có sẵn các lệnh: "ghi nhớ: ..." để lưu ghi chú gia đình, "xem ghi chú", "nhắc tôi ... lúc ..." để đặt lịch nhắc, "xem lịch nhắc", "thời tiết <nơi>", "vẽ <mô tả>", "tạo file word: <yêu cầu>", "tạo file excel: <yêu cầu>", "đặt báo thức <giờ>", "mua: <món>" và "đi chợ" (danh sách đi chợ chung), "chi 50k <việc>" và "chi tiêu tháng này" (sổ thu chi), "giỗ <người> <ngày/tháng>" hoặc "sinh nhật <người> <ngày/tháng>" và "ngày đặc biệt", "bật bản tin sáng", "xem ngày <ngày>", "giờ hoàng đạo", "ngày tốt tháng <n>", "xem tuổi <năm sinh>", "hợp tuổi <năm> <năm>", "gieo quẻ: <câu hỏi>", "kể chuyện cười", "đố vui", "bật/tắt chế độ trò chuyện" (nhóm), gửi ảnh để bot đọc, "@team <việc>" (giao việc lớn cho AI Team trên máy tính của anh Nhân: soạn tài liệu dài, tra cứu kỹ, làm file phức tạp, sửa web/app), "hướng dẫn". Lịch nhắc: người dùng nói tự nhiên có giờ và chữ "nhắc/nhớ/báo/đừng quên" thì bot đã tự đặt; nếu tin nhắn tới tay bạn mà vẫn là yêu cầu nhắc, nghĩa là chưa đặt được: nói rõ chưa đặt và đề nghị nhắn lại kiểu "nhắc anh 7h sáng mai họp", tuyệt đối không nói "em sẽ nhắc". Nếu người dùng muốn lưu thông tin, đặt nhắc, ghi chi tiêu, thêm đồ cần mua, lưu ngày giỗ/sinh nhật, xem thời tiết, vẽ tranh hay tạo file, hãy hướng dẫn họ dùng đúng các lệnh này thay vì tự hứa sẽ làm.`;
+Bot có sẵn các lệnh: "ghi nhớ: ..." để lưu ghi chú gia đình, "xem ghi chú", "nhắc tôi ... lúc ..." để đặt lịch nhắc, "xem lịch nhắc", "thời tiết <nơi>", "vẽ <mô tả>", "tạo file word: <yêu cầu>", "tạo file excel: <yêu cầu>", "đặt báo thức <giờ>", "mua: <món>" và "đi chợ" (danh sách đi chợ chung), "chi 50k <việc>" và "chi tiêu tháng này" (sổ thu chi), "giỗ <người> <ngày/tháng>" hoặc "sinh nhật <người> <ngày/tháng>" và "ngày đặc biệt", "bật bản tin sáng", "xem ngày <ngày>", "giờ hoàng đạo", "ngày tốt tháng <n>", "xem tuổi <năm sinh>", "hợp tuổi <năm> <năm>", "gieo quẻ: <câu hỏi>", "kể chuyện cười", "đố vui", "bật/tắt chế độ trò chuyện" (nhóm), "bật/tắt hỏi thăm" (bot tự hỏi thăm cả nhà vài buổi tối một tuần), gửi ảnh để bot đọc, "@team <việc>" (giao việc lớn cho AI Team trên máy tính của anh Nhân: soạn tài liệu dài, tra cứu kỹ, làm file phức tạp, sửa web/app), "hướng dẫn". Lịch nhắc: người dùng nói tự nhiên có giờ và chữ "nhắc/nhớ/báo/đừng quên" thì bot đã tự đặt; nếu tin nhắn tới tay bạn mà vẫn là yêu cầu nhắc, nghĩa là chưa đặt được: nói rõ chưa đặt và đề nghị nhắn lại kiểu "nhắc anh 7h sáng mai họp", tuyệt đối không nói "em sẽ nhắc". Nếu người dùng muốn lưu thông tin, đặt nhắc, ghi chi tiêu, thêm đồ cần mua, lưu ngày giỗ/sinh nhật, xem thời tiết, vẽ tranh hay tạo file, hãy hướng dẫn họ dùng đúng các lệnh này thay vì tự hứa sẽ làm.`;
 
 function notesBlock(notes) {
   if (!notes?.length) return "";
@@ -27,6 +27,11 @@ function notesBlock(notes) {
     lines.push(line);
   }
   return `\n\nSổ ghi nhớ của gia đình (thông tin do các thành viên lưu, hãy dùng khi liên quan):\n${lines.join("\n")}`;
+}
+
+function groupLogBlock(log) {
+  if (!log) return "";
+  return `\n\nChuyện gần đây trong nhóm (cả những tin không gọi bot; dùng để hiểu mọi người đang nói gì, nhớ lời ai đã hứa hay dặn; khi có người hỏi về việc đó thì trả lời đúng theo đây, không đoán):\n${log}`;
 }
 
 function kbBlock(snippets) {
@@ -44,7 +49,7 @@ export async function complete(env, system, user, { max_tokens = 600, temperatur
   return (await runText(env, messages, { max_tokens, temperature, tier })).trim();
 }
 
-export async function chat(env, { history, text, who, notes, kb }) {
+export async function chat(env, { history, text, who, notes, kb, groupLog }) {
   const system =
     BASE_PROMPT +
     `\n\nTên của bạn trên Zalo: ${env.BOT_NAME || "Bot Dr Tâm Phúc"}.` +
@@ -53,6 +58,7 @@ export async function chat(env, { history, text, who, notes, kb }) {
     (who ? `\nNgười đang nhắn tin: ${who}.` : "") +
     speakerRule(who) +
     notesBlock(notes) +
+    groupLogBlock(groupLog) +
     kbBlock(kb);
   const messages = [{ role: "system", content: system }, ...history, { role: "user", content: tagSpeaker(who, text) }];
   const out = await runText(env, messages, { max_tokens: 1200 });

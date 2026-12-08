@@ -11,6 +11,7 @@ import { teamEnabled, enqueueTeam, handleTeam, runTeamWatch } from "./team.js";
 import { nextOccurrence } from "./schedule.js";
 import { setWatch, runWeatherWatch } from "./weatherwatch-jobs.js";
 import { setTraffic, manualTraffic, runTraffic } from "./traffic-jobs.js";
+import { logLine, recentLogBlock, handleFamilyToggle, runFamilyMemory, runFamilyCheckins } from "./family-jobs.js";
 import { wakeMatch, isListening, worthAnswering, handleChitchat, handleListenToggle } from "./chitchat.js";
 import { parseLocal, formatLocal } from "./time.js";
 import { describeImage } from "./vision.js";
@@ -50,6 +51,7 @@ const HELP = `Mình là trợ lý của gia đình. Bạn có thể:
 - Bản tin sáng: "bật bản tin sáng 6h" · "bản tin" · "tắt bản tin sáng"
 - Xem ngày, tuổi, gieo quẻ (tham khảo cho vui): "xem ngày mai" · "giờ hoàng đạo" · "ngày tốt tháng 11 tuổi 1990" · "xem tuổi 1990" · "hợp tuổi 1990 1993" · "gieo quẻ: có nên đổi việc không"
 - Tán gẫu, xin lời khuyên: "kể chuyện cười", "đố vui", "xin lời khuyên: con không chịu ăn", "mình buồn quá, tâm sự chút", "động viên mình đi"
+- Hỏi thăm: "bật hỏi thăm" (bot thỉnh thoảng buổi tối hỏi thăm cả nhà, nhắc việc đang dở) · "tắt hỏi thăm"
 - Gọi bot không cần tag: bắt đầu bằng "bot ơi…" hoặc gọi tên bot (nhóm "Bin Bơ ơi…", "Tâm Phúc ơi…"). Trong nhóm, gõ "bật chế độ trò chuyện" để bot tự chen vào khi có câu hỏi (tắt: "tắt chế độ trò chuyện")
 - Giao việc lớn cho AI Team trên máy tính (soạn tài liệu dài, tra cứu kỹ, làm file, sửa web/app): "@team soạn giáo án bài cảm mạo" · "nhờ AI Team làm file Excel thu chi quý 4"
 - Xem AI nào đang chạy: "trạng thái AI"
@@ -598,6 +600,10 @@ async function handleUpdate(env, update, origin) {
     return t.replace(/\s+/g, " ").trim();
   };
   const ctx = { chatId, userId, who, origin };
+  // Family group: keep every line so the bot knows what was said, even when not addressed
+  if (isGroup && typeof msg.text === "string" && msg.text.trim()) {
+    await logLine(env, { chatId, who, text: msg.text.trim() }).catch((e) => trace("family.log.error", { message: String(e && e.message) }));
+  }
 
   // Images
   if (msg.photo_url || update.event_name === "message.image.received") {
@@ -624,6 +630,7 @@ async function handleUpdate(env, update, origin) {
   }
 
   if (!chatty && (await handleListenToggle(env, { chatId, text, bot: env.BOT_ID, isGroup }, (m) => sendText(env, chatId, m)))) return;
+  if (!chatty && (await handleFamilyToggle(env, { chatId, text }, (m) => sendText(env, chatId, m)))) return;
   if (!chatty && (await handleCommand(env, { ...ctx, text }))) return;
 
   // Chit-chat, jokes, riddles, advice, heart-to-heart
@@ -685,9 +692,14 @@ async function handleUpdate(env, update, origin) {
   if (!chatty && (await handleSmartRequest(env, { ...ctx, text }))) return;
 
   let reply;
-  const [history, notes, kb] = await Promise.all([db.loadHistory(env, chatId), db.listNotes(env), searchKb(env, text)]);
+  const [history, notes, kb, groupLog] = await Promise.all([
+    db.loadHistory(env, chatId),
+    db.listNotes(env),
+    searchKb(env, text),
+    isGroup ? recentLogBlock(env, chatId, 30) : "",
+  ]);
   try {
-    reply = await chat(env, { history, text, who, notes, kb });
+    reply = await chat(env, { history, text, who, notes, kb, groupLog });
   } catch (e) {
     trace("ai.error", { where: "chat", message: String(e && e.message) });
     reply = "Mình đang gặp lỗi khi suy nghĩ (có thể hết hạn mức AI hôm nay). Bạn thử lại sau ít phút nhé.";
@@ -810,6 +822,8 @@ export default {
     ctx.waitUntil(runSpecialDayAlerts(env).catch((e) => trace("specialdays.error", { message: String(e && e.stack) })));
     ctx.waitUntil(runWeatherWatch(env).catch((e) => trace("weatherwatch.error", { message: String(e && e.stack) })));
     ctx.waitUntil(runTraffic(env).catch((e) => trace("traffic.error", { message: String(e && e.stack) })));
+    ctx.waitUntil(runFamilyMemory(env).catch((e) => trace("family.memory.error", { message: String(e && e.stack) })));
+    ctx.waitUntil(runFamilyCheckins(env).catch((e) => trace("family.checkin.error", { message: String(e && e.stack) })));
     ctx.waitUntil(runSeed(env, SEED_MAU_UBND).catch((e) => trace("seed.error", { message: String(e && e.stack) })));
   },
 };
